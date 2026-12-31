@@ -1,0 +1,809 @@
+<h1 id="the-constitution-of-computational-economy">The Constitution of
+Computational Economy</h1>
+<h2 id="toward-a-constitutional-parsimony-compiler">Toward a
+Constitutional Parsimony Compiler</h2>
+<h3 id="a-distinction-can-leave-memory-without-leaving-meaning."><em>A
+distinction can leave memory without leaving meaning.</em></h3>
+<hr />
+<p><strong>Author</strong><br />
+Adam Ableman<br />
+Constitutional Computing<br />
+Contact: ableman.research@gmail.com</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>A map can record a road without storing its destination. On a regular
+grid, the reader can derive the next cell from the direction of travel.
+The moment a road breaks the pattern, the map needs a way to say so.
+Which distinctions must a computer store independently, which can it
+derive, and what does the reader have to know for the difference to be
+safe? I call the principle governing this choice <em>Constitutional
+Parsimony</em>. Specify what must survive a change of representation.
+Then compare the cost of the realizations that can meet that
+obligation.</p>
+<p>I test a Constitutional Parsimony Compiler on 64 attention key and
+value records from a small trained model. With four records per packet,
+a portable encoding carrying one 46-byte table saved 4.95% against the
+original compression baseline. Rearranging the raw bytes before
+compression narrowed the saving to 1.19%. Of the 1,318 bytes left, only
+52 came from improving the encoding within each packet. The other 1,266
+came from how the collection carried and framed the table. The same
+rearrangement lost at both larger packet sizes, where the portable
+encoding saved 4.41% and 2.79%. All twelve original portfolios recovered
+the records exactly. These results concern storage. A compiler must
+price what the reader needs to know as well as what the writer can
+omit.</p>
+<h2 id="the-distinction-that-did-not-need-to-be-stored">1. The
+distinction that did not need to be stored</h2>
+<p>Consider a map whose cells are numbered from left to right, beginning
+at zero, on a grid of at least ten rows. Each row has 100 cells. A road
+leads east from cell 317. What would be lost if we erased the
+destination number, 318, and retained only the fact that the road
+exists?</p>
+<p>For an ordinary eastward step, nothing. The reader can recover 318 by
+adding one. Now try the same operation at cell 399. The result, 400, is
+the first cell of the next row. Whether we have found a road, invented
+one or crossed a boundary depends on a rule the arithmetic alone cannot
+supply.</p>
+<p>Choose a rectangular grid with no wrapping. For a valid cell <span
+class="math inline"><em>i</em></span>, recover <span
+class="math inline"><em>i</em> + 1</span> only if the east-road flag is
+set and <span class="math inline"><em>i</em> mod  100 &lt; 99</span>. A
+set flag at 399 is then an inconsistent record. On a grid that wraps
+within each row, that same flag would lead to 300. The difference
+between no destination and 300 lives in the boundary rule. Neither
+answer can be recovered from the flag alone.</p>
+<p>A wide integer can make a read cheaper. A repeated table can let two
+readers work independently. In each case, a field that looks redundant
+in a file may be paying for a service elsewhere. Deleting it shifts work
+to the reader. Whether that trade is worthwhile depends on what the
+reader can do.</p>
+<p>The most consequential decision may precede compression. If the
+compiler is handed a file of destination numbers, it can look for
+regularities in those numbers. If it also knows the grid, the boundary
+rule and the permitted exceptions, it can ask whether the file needs a
+destination column at all.</p>
+<p>In the Mosaic research program, <em>Constitutive Generativity</em>
+asks what knowledge permits a working realization to be derived and
+recovered [A1]. Constitutional Parsimony asks which realization to
+choose. A system can generate an expensive layout perfectly. A cheap
+layout can omit precisely the fact a reader will need. The proposal is
+to make that choice an explicit part of compilation.</p>
+<h2 id="constitutional-parsimony">2. Constitutional Parsimony</h2>
+<p>A system exhibits Constitutional Parsimony when it can use knowledge
+of its own rules to avoid storing or computing the same distinction
+repeatedly while preserving the service for which the distinction
+matters.</p>
+<p><strong>Keep a distinction recoverable wherever it matters. Pay to
+store it independently when doing so is the better way to deliver the
+required service.</strong></p>
+<p>Consider the stages of the Realization Funnel [A2]. The specification
+says what must be preserved. Configuration Manifold 1 (CM1) contains the
+realizations admissible under those constraints, including expensive or
+undesirable ones. Configuration Manifold 2 (CM2) identifies the
+preferred region within that set. An Instance Configuration (IC) selects
+a particular arrangement. Implementation Realization (IR) is where we
+can observe how it actually behaves.</p>
+<p>If the specification promises bit-exact recovery, a smaller
+approximation cannot compete for that service. If the specification
+admits a numerical tolerance, it must identify the quantity, tolerance
+and test. Exhausting a memory budget does not silently relax the
+requirement. It may instead leave the system without a feasible
+candidate.</p>
+<h3 id="five-questions-for-the-compiler">2.1 Five questions for the
+compiler</h3>
+<ol type="1">
+<li><strong>Subject.</strong> Which distinctions must remain available?
+On the map, the existence of a road and its destination are separate
+facts.</li>
+<li><strong>Representation.</strong> Which facts are stored, and which
+depend on a rule or table? Which edition of that rule applies?</li>
+<li><strong>Service.</strong> Must the reader reconstruct a whole map or
+find a single destination under a deadline?</li>
+<li><strong>Warrant.</strong> What evidence shows that the proposed
+layout meets that requirement? What failure would disqualify it?</li>
+<li><strong>Authority.</strong> Who may replace the running
+representation and retire the old one? A compiler’s recommendation gives
+nobody that permission [A6].</li>
+</ol>
+<p>The distinction between representational parsimony and computational
+parsimony is especially important. A one-bit flag can determine an
+expensive recomputation. A stored value can make an otherwise expensive
+computation unnecessary. The proper unit of comparison is not the
+isolated bit, nor even the isolated instruction. It is the bounded
+service under the conditions through which that service is realized.</p>
+<h3 id="what-happens-when-the-rule-changes">2.2 What happens when the
+rule changes?</h3>
+<p>Return to cell 317. Suppose the east exit now leads directly to cell
+804. A format that derives every destination from direction now fails.
+One repair is to mark exceptional roads and store their destinations
+explicitly. Every reader must be able to distinguish an ordinary step
+from an exception and know which edition of the rule applies. The
+economics change with the frequency of exceptions. The obligation to
+recover the destination does not.</p>
+<p>Suppose an archive always has the rule while a field device can lose
+contact with its provider. The archive may keep one shared legend. The
+device may need a local copy, an explicit destination column or a
+refusal to answer. A reference to a missing legend saves space by
+leaving the reader with an unresolved obligation [A3].</p>
+<h2 id="a-calculus-for-choosing-a-representation">3. A calculus for
+choosing a representation</h2>
+<p>Let <span class="math inline"><em>C</em></span> denote a
+constitution, <span class="math inline"><em>M</em></span> its functional
+semantic architecture, <span class="math inline"><em>D</em></span> an
+admitted domain, <span class="math inline"><em>E</em></span> an
+environment edition, <span class="math inline"><em>B</em></span> a
+recoverable dependency closure, and <span
+class="math inline"><em>W</em></span> a service contract. Let <span
+class="math inline"><em>K</em></span> identify an evidence and warrant
+context. A generator <span class="math inline"><em>G</em></span> may
+return a roster, report a reason for withholding it or fail to
+terminate.</p>
+<p><span
+class="math display"><em>G</em>(<em>C</em>, <em>M</em>, <em>D</em>, <em>E</em>, <em>B</em>, <em>W</em>) ⇓ {(<em>r</em><sub><em>i</em></sub>, <em>ρ</em><sub><em>i</em></sub>)}<sub><em>i</em> ∈ <em>I</em></sub>  or  Hold (<em>h</em>).</span></p>
+<p>Read the arrow as “returns.” A hold states why a roster is
+unavailable. A timeout alone cannot establish that no admissible
+representation exists.</p>
+<p>Each candidate <span
+class="math inline"><em>r</em><sub><em>i</em></sub></span> has a receipt
+<span class="math inline"><em>ρ</em><sub><em>i</em></sub></span>
+identifying the rules, construction, dependencies, environment, output
+and residual authored machinery. Write correspondence to the service
+as</p>
+<p><span
+class="math display"><em>K</em>; <em>E</em>; <em>B</em>; <em>ρ</em><sub><em>i</em></sub> ⊢ <em>r</em><sub><em>i</em></sub>≼<sub><em>W</em></sub>(<em>C</em> : <em>M</em>).</span></p>
+<p>A service may require exact artifact recovery, equality of specified
+observations or a numerical error bound. A finite trace supports only
+the conditions it covers. Replacing a live representation requires
+separate permission.</p>
+<p>Define the admitted set for compilation as</p>
+<p><span
+class="math display">𝒜<sub><em>W</em></sub> = {<em>i</em> ∈ <em>I</em> : CM1 (<em>r</em><sub><em>i</em></sub>, <em>W</em>, <em>K</em>, <em>E</em>, <em>B</em>) = pass}.</span></p>
+<p>A pass requires evidence for every mandatory condition in scope. A
+failed condition rules a candidate out. An unresolved condition leaves
+it unranked pending evidence. The distinction matters when a later
+measurement arrives.</p>
+<p>Let a cost vector be defined in measured units for a specified
+horizon:</p>
+<p><span
+class="math display"><strong>c</strong><sub><em>W</em></sub>(<em>r</em><sub><em>i</em></sub>) = (<em>S</em><sub><em>i</em></sub>, <em>R</em><sub><em>i</em></sub>, <em>P</em><sub><em>i</em></sub>, <em>L</em><sub><em>i</em></sub>, <em>Q</em><sub><em>i</em></sub>, <em>V</em><sub><em>i</em></sub>, <em>A</em><sub><em>i</em></sub>).</span></p>
+<p>In order, these measure stored bytes, resident memory, transition
+peak, latency, transferred bytes, verification and acquisition. Missing
+data cannot count as zero. Hold a profile missing a required bound.
+Combining unlike units requires explicit prices or weights.</p>
+<p>Let <span
+class="math inline"><em>j</em>≺<sub><em>W</em></sub><em>i</em></span>
+mean that the service prefers <span
+class="math inline"><em>j</em></span> to <span
+class="math inline"><em>i</em></span>. For a strict partial order, the
+preferred set is</p>
+<p><span
+class="math display">𝒫<sub><em>W</em></sub> = {<em>i</em> ∈ 𝒜<sub><em>W</em></sub> : ∄<em>j</em> ∈ 𝒜<sub><em>W</em></sub>, <em>j</em>≺<sub><em>W</em></sub><em>i</em>}.</span></p>
+<p>This is a formal choice of CM2 within the candidates that have
+cleared CM1. A finite nonempty admitted set gives at least one option.
+If several survive, an additional policy may select one. The
+Constitutional Parsimony Compiler (CPC) prototype, identified as CPC001,
+uses one measured byte count and a deterministic tie rule. It can return
+a hold when it cannot establish a choice. The broader treatment of
+competing objectives is a proposal.</p>
+<h3 id="finite-domain-constitution">3.1 Finite-domain constitution</h3>
+<p>Suppose <span class="math inline"><em>D</em></span> is finite, <span
+class="math inline">|<em>D</em>| = <em>N</em> &gt; 0</span>, and all
+distinct states in <span class="math inline"><em>D</em></span> must
+remain distinguishable. Any fixed-length injective map into bit strings
+of width <span class="math inline"><em>w</em></span> requires <span
+class="math inline">2<sup><em>w</em></sup> ≥ <em>N</em></span>. Thus
+<span
+class="math inline"><em>w</em> ≥ ⌈log<sub>2</sub><em>N</em>⌉</span>. An
+explicit enumeration of <span class="math inline"><em>D</em></span>
+supplies a rank/unrank bijection onto <span
+class="math inline">0, …, <em>N</em> − 1</span>, attaining that bound
+for fixed-length ranks. This statement is elementary combinatorics. It
+does not establish that the enumeration is compact, that lookup is
+inexpensive, or that the domain is correctly constituted.</p>
+<p>If independently encoded fields admit domains <span
+class="math inline"><em>D</em><sub><em>j</em></sub></span> but the legal
+joint states form a proper subset <span
+class="math inline"><em>D</em> ⊆ ∏<sub><em>j</em></sub><em>D</em><sub><em>j</em></sub></span>,
+the joint rank width can be smaller than <span
+class="math inline">∑<sub><em>j</em></sub>⌈log<sub>2</sub>|<em>D</em><sub><em>j</em></sub>|⌉</span>.
+For example, suppose two fields each range from 0 through 30 and their
+sum must equal 30. Each field alone requires five bits. There are only
+31 legal pairs, so five bits for the first field suffice to recover
+both. If the sum can change, that argument fails.</p>
+<p>Where an inline domain does not contain every required state, a
+hybrid representation uses an explicit escape state and recoverable
+full-width residual. The escape index, reserve capacity and mutation
+behavior must be counted. A compact representation that silently
+truncates values is not a lossless rank codec.</p>
+<h3 id="resource-economy-is-conditional-on-shared-knowledge">3.2
+Resource economy is conditional on shared knowledge</h3>
+<p>Shannon’s communication theory [E1] addresses the information
+conveyed by messages under a probability model. Rissanen’s
+shortest-description approach [E2] makes the cost of the model part of
+the account. Here the same knowledge carries a different marginal cost
+depending on what the receiving system already has.</p>
+<p>Let a <em>law</em> <span class="math inline"><em>ℓ</em></span> be a
+rule or table used to reconstruct an object. For object <span
+class="math inline"><em>i</em></span>, let <span
+class="math inline"><em>p</em><sub><em>i</em></sub></span> be the
+encoded payload size and <span
+class="math inline"><em>f</em><sub><em>i</em></sub></span> the size of
+its framing and local verification metadata. Let <span
+class="math inline"><em>L</em></span> count one shared copy of the law
+and <span class="math inline"><em>J</em></span> the common index and
+commitment. For <span class="math inline"><em>m</em></span> objects
+using the law, the portable size is</p>
+<p><span
+class="math display">$$C_p=L+J+\sum_{i=1}^{m}(p_i+f_i).$$</span></p>
+<p>When <span class="math inline"><em>ℓ</em></span> is already installed
+at the exact required edition, the marginal cost excludes <span
+class="math inline"><em>L</em></span>, but the complete system inventory
+does not. A self-contained per-object encoding charges its own law and
+section framing repeatedly. A shared decoding table serves as a legend.
+Readers must be able to identify and recover the required edition. Its
+omission from a file is a dependency, not the deletion of an
+informational obligation.</p>
+<h4 id="a-bounded-portfolio-selection-proposition">A bounded portfolio
+selection proposition</h4>
+<p>For one optional shared law, assume independently selectable
+representations per object, additive packet costs, fixed common
+metadata, and a single law setup cost <span
+class="math inline"><em>L</em> ≥ 0</span>. Let <span
+class="math inline"><em>a</em><sub><em>i</em></sub></span> be the
+minimum admissible cost for object <span
+class="math inline"><em>i</em></span> without access to the shared law,
+and <span class="math inline"><em>b</em><sub><em>i</em></sub></span> the
+minimum when that law is available, including all eligible alternatives.
+The minimum portable portfolio cost is</p>
+<p><span
+class="math display"><em>J</em> + min {∑<sub><em>i</em></sub><em>a</em><sub><em>i</em></sub>, <em>L</em> + ∑<sub><em>i</em></sub><em>b</em><sub><em>i</em></sub>}.</span></p>
+<p>Assume a nonempty finite roster and at least one feasible option per
+object in each case. If only one case is feasible, use that case alone.
+If neither is feasible, return a hold.</p>
+<p><strong>Proof.</strong> Every admissible portfolio either carries no
+common law or carries the law. Conditional on that choice, the assumed
+independence and additive costs allow minimization per object. Taking
+the smaller of the two conditional minima exhausts the two
+possibilities. This is a proposition about the declared finite roster
+and cost model, not a general result about multiple shared laws,
+compression across packet boundaries, global entropy optimality, or
+interactions in an allocator. The prototype tests this two-case
+selection against a separate scalar calculation [R3].</p>
+<p>Why require independent choices? Suppose two objects can each use a
+compact representation costing 1 unit or a fallback costing 4. Only one
+compact object can occupy the available workspace at a time, and both
+objects must remain accessible simultaneously. The sum of the separate
+minima is 2. The cheapest feasible pair costs 5. Even with a free law,
+the separate minima describe a portfolio that cannot be served. Here the
+selector must compare joint allocations.</p>
+<p>When both cases are feasible, the shared law gives a strict saving
+precisely when</p>
+<p><span
+class="math display">∑<sub><em>i</em></sub>(<em>a</em><sub><em>i</em></sub> − <em>b</em><sub><em>i</em></sub>) &gt; <em>L</em>.</span></p>
+<p>At equality the byte counts tie. The best independent encoding may
+already carry its own table. Section 6 separates the gains from changing
+the encoding and sharing the table.</p>
+<h2 id="the-compiler-architecture">4. The compiler architecture</h2>
+<p>The proposed Constitutional Parsimony Intermediate Representation
+(CPIR) describes the service, candidate layouts and evidence for
+choosing among them.</p>
+<p>For the map, a request would name the grid edition, source data,
+boundary rule, exception policy and operation being priced. Each
+candidate would identify the reader and any tables it needs. The result
+would report the selected layout, measurements, remaining dependencies
+and reasons for excluding alternatives. A record of this decision can be
+inspected later even if the machine that made it has changed.</p>
+<p>Consider two requests concerning the same map. An archive must
+restore the complete map after transfer to a new machine. A route
+planner must answer an individual query within a specified time. A
+compressed stream may satisfy the archive. If the planner must
+decompress the whole map to inspect one road, the very same stream may
+miss its deadline. Without a timed access measurement, a byte count
+cannot certify the second service.</p>
+<p>In the prototype, the SemCrys selector compares eligible candidates.
+The Cognitive Kernel schedules work, and the KIR subsystem checks finite
+cases and traces dependencies [R3]. The output records the selected
+profile or a reason for withholding a choice. A resource manager must
+still establish whether a live replacement is permitted and whether it
+can be completed safely.</p>
+<p>The encoders and access procedures are explicitly programmed.
+Automatic derivation from a semantic specification remains open.</p>
+<h2 id="storage-access-and-the-cost-of-changing-layouts">5. Storage,
+access and the cost of changing layouts</h2>
+<p>A cold archive may store a map in a compact stream. A warm index may
+retain a row directory. A hot route planner may keep an expanded copy.
+These are different services over a common subject [A4]. If the planner
+and the archive must coexist, both occupy space.</p>
+<p>A change of layout can fail even when the final state would fit.
+Suppose the original allocation must remain readable until the
+replacement has been checked. The peak cost includes both allocations,
+temporary workspace and any reserved guard space.</p>
+<p>For example, an 8 MiB source, a 5 MiB destination, 2 MiB of scratch
+and a 1 MiB guard require 16 MiB simultaneously if the extents are
+disjoint. With the source already resident, the additional requirement
+is 8 MiB. A machine with only 7 MiB free cannot complete that conversion
+as specified, even though it would save 3 MiB afterward. A streaming
+conversion would need its own argument about which parts can safely be
+released early.</p>
+<p>Inference raises the same issue. Two sessions can share an exact
+prefix only under compatible model, token, position and arithmetic
+conditions. Packing quantized values can preserve those values exactly
+while losing information about the original state.</p>
+<p>A short message can require repeated acquisition of its context [A5].
+A saving in bytes alone says little about tokens or time.</p>
+<h2 id="what-did-the-compiler-save">6. What did the compiler save?</h2>
+<h3 id="historical-comparisons">6.1 Historical comparisons</h3>
+<p>Earlier archival and memory studies [R1, R2] used different
+measurement boundaries. Compare sizes within each row.</p>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 21%" />
+<col style="width: 21%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Subject</th>
+<th style="text-align: right;">Baseline (B)</th>
+<th style="text-align: right;">Candidate (B)</th>
+<th style="text-align: right;">Saving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Virtual machine (VM) fixtures: narrow
+fields to adaptive</td>
+<td style="text-align: right;">23,361</td>
+<td style="text-align: right;">11,670</td>
+<td style="text-align: right;">50.04%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Historical VM: narrow fields to
+adaptive</td>
+<td style="text-align: right;">160,737</td>
+<td style="text-align: right;">127,644</td>
+<td style="text-align: right;">20.59%</td>
+</tr>
+<tr>
+<td style="text-align: left;">KIR graph: compact 32-bit to packed</td>
+<td style="text-align: right;">1,104,816</td>
+<td style="text-align: right;">724,225</td>
+<td style="text-align: right;">34.45%</td>
+</tr>
+<tr>
+<td style="text-align: left;">World state: independent fields to
+rank</td>
+<td style="text-align: right;">90,986</td>
+<td style="text-align: right;">71,808</td>
+<td style="text-align: right;">21.08%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Exact key/value cache: independent to
+shared capacity</td>
+<td style="text-align: right;">786,432</td>
+<td style="text-align: right;">611,976</td>
+<td style="text-align: right;">22.18%</td>
+</tr>
+</tbody>
+</table>
+<p>The virtual machine (VM) rows count instruction regions. The graph
+row includes a dictionary and indexes. The world-state row covers twelve
+documents. The inference row measures reserved capacity for 64 sessions
+of a small task model, excluding weights and other runtime allocations.
+These accounting boundaries differ from whole-process memory.</p>
+<p>The choice of service changes the verdict. In an earlier five-bit
+quantization trial, all 64 task labels were correct, yet only 63 of 64
+four-token continuations matched and none of the 64 final continuation
+states was byte-exact [R2]. Label agreement would admit that
+representation under a label-only test. Exact state recovery would
+reject it.</p>
+<p>There were storage losses as well. In an earlier archive, role
+ranking followed by LZMA used 71,513 bytes against 70,409 bytes for the
+conventional alternative, a 1.57% increase [R1]. An encoding that works
+on one distribution can lose on another.</p>
+<h3 id="compiling-portfolios-of-exact-inference-records">6.2 Compiling
+portfolios of exact inference records</h3>
+<p>The main experiment uses 64 held-out attention key and value (K/V)
+records from one small trained model [3, 4]. A record includes its
+identifier, ordered tokens and original binary64 K/V bytes. The model
+identity is fixed. The 46-byte table was calibrated earlier and retained
+unchanged. The same ordered records were partitioned three ways, into 16
+packets of four, four packets of sixteen, or one packet of 64. Each row
+below covers the whole collection.</p>
+<p>The encoding is easiest to understand one word at a time. In an IEEE
+754 binary64 word, the sign and exponent occupy the high twelve bits. A
+table lists 23 frequent high-bit patterns, each stored in two bytes. A
+five-bit rank selects a pattern. Rank zero signals an exception, for
+which a separate entry gives the word position and the original high
+bits. The other 52 bits pass through unchanged. An ordinary word
+therefore needs 57 bits before compression. Exceptions and the table
+cost extra. The resulting size after compression must be measured.</p>
+<p>Across 319,488 K/V bytes, all 39,936 words found a table entry. The
+rank stream occupied 284,544 bytes before LZMA, excluding framing. This
+unusually favorable coverage deserves attention. The original records
+never exercised the escape path. Section 6.3 tests it separately.</p>
+<p>Five encodings compete for each packet. The original baseline allows
+raw storage, zlib level 9 and LZMA preset 6. The other two apply rank
+coding before LZMA, either including the table in the packet or
+requiring it from outside. Each portfolio adds a 73-byte header, 36
+bytes per packet and a detached 32-byte commitment. All sizes include
+that commitment. The common reader and the code implementing each
+transformation are outside the byte count.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">Records/packet</th>
+<th style="text-align: right;">Conventional best (B)</th>
+<th style="text-align: right;">Inline law (B)</th>
+<th style="text-align: right;">Portable best (B)</th>
+<th style="text-align: right;">Installed law (B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">115,017</td>
+<td style="text-align: right;">110,589</td>
+<td style="text-align: right;">109,323</td>
+<td style="text-align: right;">109,277</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">34,141</td>
+<td style="text-align: right;">32,917</td>
+<td style="text-align: right;">32,635</td>
+<td style="text-align: right;">32,589</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">11,973</td>
+<td style="text-align: right;">11,675</td>
+<td style="text-align: right;">11,639</td>
+<td style="text-align: right;">11,593</td>
+</tr>
+</tbody>
+</table>
+<p><em>Inline</em> lets each packet carry its own table.
+<em>Portable</em> permits the collection to carry the table once.
+<em>Installed</em> assumes the receiver already has the exact table. In
+all 21 packet positions, LZMA won the original baseline comparison and
+rank coding followed by LZMA won the inline comparison.</p>
+<p>Take the first row. The inline encoding saves 4,428 bytes against the
+original baseline. Moving the table out of each packet removes a 46-byte
+table and a 36-byte section header sixteen times. Carrying one table in
+the collection then costs 46 bytes. The additional saving is</p>
+<p><span
+class="math display">16(46 + 36) − 46 = 1, 266 bytes.</span></p>
+<p>Of those 1,266 bytes, 690 come from eliminating fifteen table copies
+and 576 from eliminating sixteen section headers. With one packet there
+is no duplicate table. The 36-byte gain comes entirely from how the
+table is framed. This distinction matters when attributing a gain to
+shared knowledge.</p>
+<h3 id="a-stronger-baseline-and-a-test-of-exceptions">6.3 A stronger
+baseline and a test of exceptions</h3>
+<p>After inspecting the original results, I added a control that needs
+no learned table. Write the first byte of every eight-byte word, then
+the second byte of every word, and so on. Compress the resulting eight
+consecutive byte sequences together with the same LZMA preset. The
+reader reverses the permutation after decompression. All 21 packets
+recovered their original payloads. The size calculation charges the same
+framing as ordinary LZMA and assumes a fixed code for the transformation
+[R3].</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Records per packet</th>
+<th style="text-align: right;">Shuffle (B)</th>
+<th style="text-align: right;">Best without table (B)</th>
+<th style="text-align: right;">Saving</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">110,641</td>
+<td style="text-align: right;">110,641</td>
+<td style="text-align: right;">1.19%</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">34,757</td>
+<td style="text-align: right;">34,141</td>
+<td style="text-align: right;">4.41%</td>
+</tr>
+<tr>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">13,357</td>
+<td style="text-align: right;">11,973</td>
+<td style="text-align: right;">2.79%</td>
+</tr>
+</tbody>
+</table>
+<p>The expanded baseline takes the cheapest of the four table-free
+options per packet. The saving is relative to that expanded baseline.
+Shuffling won every four-record comparison and lost every larger one.
+Adding it to the compiler’s choices left all three portable totals
+unchanged.</p>
+<p>With four records per packet the original margin was 5,694 bytes, or
+4.95%. The stronger baseline removes 4,376 of those bytes. What remains
+can be accounted for exactly.</p>
+<p><span class="math display">$$
+110{,}641-109{,}323
+=\underbrace{52}_{\text{inline gain}}
++\underbrace{690}_{\text{copies}}
++\underbrace{576}_{\text{headers}}.
+$$</span></p>
+<p>Most of the remaining advantage belongs to the collection format. The
+inline gain includes the table and its framing, so it cannot be
+attributed to the rank transform alone. An extra charge of 1,318 bytes
+specific to the portable format would erase its advantage over this
+expanded baseline.</p>
+<p>There is a second boundary. In this encoding, an escape stores a
+four-byte position and two bytes for the original high bits. For <span
+class="math inline"><em>n</em></span> words and <span
+class="math inline"><em>e</em></span> escapes, the rank stream before
+compression costs <span
+class="math inline">⌈57<em>n</em>/8⌉ + 6<em>e</em></span> bytes. For the
+present 39,936 words, 5,824 escapes would consume the entire 34,944-byte
+saving before framing or LZMA. This is an arithmetic threshold, not a
+prediction about compressed size.</p>
+<p>To exercise the missing case, a separate check replaced the high bits
+of one word with an unlisted pattern at the beginning, middle and end of
+the first record in three separate trials. Both inline and externally
+supplied tables restored the altered bytes in all six checks. These
+synthetic trials test the escape mechanism. They do not estimate how
+often an unfamiliar model will need it.</p>
+<p>The same 64 records occur in all three partitions. They provide no
+estimate of variation across models. Full restoration of the K/V records
+leaves other inference state outside the experiment. Reading one record
+from a large packet may also be more expensive than reading it from a
+small one. The measurements establish neither a reduction in live memory
+nor faster attention.</p>
+<h3 id="which-comparisons-were-made">6.4 Which comparisons were
+made?</h3>
+<p>The original campaign [R3] rebuilt the decisions for 314 previously
+measured requests. It reproduced 290 choices and 24 holds. All 314
+unchanged input vectors qualified for reuse. The selector refused reuse
+for 942 deliberately altered vectors. These are tests of the decision
+procedure over fixed evidence. Counting them as fresh workload
+measurements would overstate the experiment.</p>
+<p>The same records enter two different checks. Across the three
+partitions there are <span class="math inline">16 + 4 + 1 = 21</span>
+packet positions. Five encodings give 105 candidates. Restoring their
+payloads gives <span class="math inline">5 × 3 × 64 = 960</span> record
+comparisons. The original campaign also checked missing and incorrect
+tables, wrong portfolio commitments and wrong model identities at each
+packet size.</p>
+<p>The second check concerns collections after selection. Four policies
+at three packet sizes give twelve portfolios. Each restores all 64
+records, giving <span class="math inline">4 × 3 × 64 = 768</span>
+comparisons of identifiers, ordered tokens and K/V bytes. The two counts
+describe different checks on the same 64 records. Neither is a sample of
+independent inference trials.</p>
+<p>For this edition a separately written encoder reproduced every
+recorded candidate length and digest. The decoder recovered all twelve
+retained portfolios and the verifier recomputed the policy minima. These
+checks use the fixed inputs and known results. They provide no
+independent replication of model training or evidence that the roster is
+exhaustive. The companion [R3] includes the records, table, encoded
+collections, comparison data and verification scripts. AI assistance was
+extensive in drafting, implementation and review.</p>
+<h2 id="relation-to-established-computational-research">7. Relation to
+established computational research</h2>
+<p>The proposal combines several established lines of work. Its
+contribution is the explicit choice among admissible realizations under
+a declared service contract.</p>
+<p>Shannon’s information theory [E1] and Rissanen’s shortest-description
+approach [E2] give formal perspectives on economical representation and
+the cost of descriptions conditional on a model. The fixed-domain rank
+argument in Section 3 is a simple injectivity argument, not a new coding
+theorem. Succinct data structures, including Jacobson’s work on trees
+and graphs [E3], explicitly investigate representation size together
+with supported access operations. The compact graph and spatial layouts
+are situated within that family of concerns.</p>
+<p>Futamura’s work on partial evaluation [E4] connects executable
+semantics to compiler generation. Halide separates an algorithm from its
+execution schedule [E5]. The map example puts a related question to a
+compiler. What must it know to decide whether to keep a destination
+column, share a rule or generate an exception table? The prototype
+compares supplied candidates. It does not discover all three layouts
+from a statement of the problem.</p>
+<p>Necula’s proof-carrying code [E6] demonstrates the significance of
+separating supplied code from its independently checkable safety
+evidence. CPC likewise distinguishes a candidate and a scoped judgment,
+but does not claim that all current evidence constitutes formal proof,
+or that a finite check establishes operational authorization. Naur’s
+theory-building account of programming [E7] also resonates with the need
+to preserve the understanding through which systems can be legitimately
+changed, not simply their original artifacts.</p>
+<p>In inference, PagedAttention/vLLM [E8] provides an existing approach
+to efficient KV allocation and sharing, and KIVI [E9] studies low-bit
+KV-cache quantization in actual large language models. The exact sharing
+and packing mechanisms examined here are not claims of invention of
+those ideas. The contribution proposed here is a common decision
+procedure. An exact cache and a quantized cache can compete only if the
+requested service admits both. A smaller cache that fails a required
+numerical test never reaches the cost comparison. A substantive novelty
+and comparative-performance assessment remains open.</p>
+<h2 id="when-should-the-system-decline-a-saving">8. When should the
+system decline a saving?</h2>
+<p>Sharing one rule across a collection creates a common point of
+failure. A reader that loses the rule can lose access to every dependent
+record. A deployment needs a recovery policy, a way to identify the
+right edition and evidence that the reader can still obtain it.</p>
+<p>Consider an installed table that is scheduled for replacement. If the
+receiver retains the old decoder but deletes the table, a perfectly
+intact file can become unreadable. The system has three practical
+options. Keep the old table until its last dependent file expires,
+migrate and verify those files before removal, or refuse the removal.
+The lifetime of a 46-byte table can be determined by the oldest object
+that still depends on it.</p>
+<p>Suppose discovering and validating a rule costs <span
+class="math inline"><em>F</em></span> once. Each use then avoids <span
+class="math inline"><em>s</em></span> units of work and requires <span
+class="math inline"><em>v</em></span> units to check that the rule still
+applies. Over <span class="math inline"><em>n</em></span> uses the net
+saving is</p>
+<p><span
+class="math display"><em>G</em>(<em>n</em>) = <em>n</em>(<em>s</em> − <em>v</em>) − <em>F</em>.</span></p>
+<p>For fixed nonnegative costs and <span
+class="math inline"><em>s</em> &gt; <em>v</em></span>, the first
+strictly profitable use is <span
+class="math inline">⌊<em>F</em>/(<em>s</em> − <em>v</em>)⌋ + 1</span>.
+If <span class="math inline"><em>F</em> = 120</span>, <span
+class="math inline"><em>s</em> = 10</span> and <span
+class="math inline"><em>v</em> = 2</span>, fifteen uses break even and
+the sixteenth pays. If <span
+class="math inline"><em>s</em> ≤ <em>v</em></span>, repetition cannot
+repay a positive setup cost. Count a revision that forces revalidation
+in the period in which it occurs. A rule can continue to save bytes
+after it has ceased to save work. <em>The Computational Economics of
+Constitutional Intelligence</em> [A7] extends this calculation to a
+changing workload. That paper asks when to retain a reviewed
+interpretation. The question here is how to represent what the
+interpretation requires.</p>
+<p>Two fields that occupy different bits can still share a byte or a
+synchronization unit. A packed update may require a read, a mask and a
+write where the original layout required a single store. A storage
+advantage can coexist with a latency penalty.</p>
+<p>If the service includes a deadline and the only evidence concerns
+bytes, the compiler should say which measurement is missing. If the
+evidence supports a change, the receiver must still decide whether it
+may undertake the migration.</p>
+<h2 id="a-test-that-could-change-the-recommendation">9. A test that
+could change the recommendation</h2>
+<p>A useful next experiment would hold the model, ordered requests and
+required output fixed while varying the frequency of reads and updates.
+Measure stored bytes, peak memory during conversion, time to the first
+requested record and time to restore the collection. Repeat with a cold
+destination and one that already possesses the table. Include a
+conventional implementation allowed to share its own dictionary under
+the same conditions.</p>
+<p>The critical result would be a change in the preferred representation
+as the service changes. A layout that saves storage might lose its
+advantage after a few random reads. A missing table might make that
+layout unusable before a cost comparison even begins. A useful control
+is a fixed policy that always selects the same layout. Charge the
+compiler for measuring, selecting and changing layouts. If it cannot
+beat that policy at matched service, the extra machinery has yet to earn
+its keep.</p>
+<p>For a concrete prediction, suppose a compact layout costs 10 time
+units to prepare and 5 per read. A direct layout costs 25 to prepare and
+2 per read. After five reads both cost 35. At six reads the direct
+layout costs 37 against 40 for the compact one. These are illustrative
+costs for the same read service. If measured read times depend on cache
+state, replace the constant rates with the observed sequence of read
+costs. A crossover that then disappears is evidence against this simple
+timing model.</p>
+<p>The four-record result suggests one further test. Deliver each of the
+sixteen packets to a different reader, none of whom has the table. If
+each needs its own 46-byte copy, the table alone costs <span
+class="math inline">16 × 46 = 736</span> transferred bytes instead of
+46. That uses up the 690 bytes saved by eliminating copies. Whether the
+remaining advantage survives depends on framing, transport and the
+readers’ ability to retain the table for future requests. A collection
+on disk and the same collection in transit can merit different
+decisions.</p>
+<h2 id="conclusion">10. Conclusion</h2>
+<p>Return to the road from cell 317. A reader who knows the rule can
+find 318. A reader who knows only the rule will miss the exceptional
+road to 804. A good representation tells the reader when the rule
+applies and how to recover the fact that breaks it.</p>
+<p>In the experiment, even the explanation of the saving depended on
+which distinctions we kept. A 5,694-byte advantage became 1,318 bytes
+when a simpler competitor joined the comparison. Only 52 of those bytes
+separated the two packet-level alternatives. The rest came from how a
+collection carried its rule.</p>
+<p>The compiler should be able to say what the smaller representation
+asks its reader to know, what that knowledge costs and what happens when
+it is missing. A distinction can leave memory without leaving meaning
+only if someone can still recover it, in time, where it is needed.</p>
+<h2 id="references">References</h2>
+<h3 id="ableman-corpus">Ableman corpus</h3>
+<p>[A1] Ableman, A. (2026). <em>Constitutive Generativity: The Governed
+Correspondence of Constitutional Explication, Semantic Architecture, and
+Operative Realization.</em> Unpublished manuscript, 8 December.</p>
+<p>[A2] Adam Ableman. <em>Ableman’s Razor</em>. <a
+href="https://doi.org/10.5281/zenodo.18113475">AC-0002</a>. Stages of
+realization and the scope of evidence.</p>
+<p>[A3] Adam Ableman. <em>Constitutional Legends</em>. <a
+href="https://doi.org/10.5281/zenodo.20330324">AC-0118</a>. Interpretive
+rules and their scope.</p>
+<p>[A4] Adam Ableman. <em>Semantic Memory Hierarchies</em>. <a
+href="https://doi.org/10.5281/zenodo.20793071">AC-0158</a>. Storage and
+active use.</p>
+<p>[A5] Adam Ableman. <em>Token Parsimony</em>. <a
+href="https://doi.org/10.5281/zenodo.20382825">AC-0122</a>. The cost of
+reacquiring context.</p>
+<p>[A6] Adam Ableman. <em>Reasoning by Way of Receipts</em>. <a
+href="https://doi.org/10.5281/zenodo.23845806">AC-0081</a>. Permission
+and observed effects.</p>
+<p>[A7] Adam Ableman. <em>The Computational Economics of Constitutional
+Intelligence</em>. <a
+href="https://doi.org/10.5281/zenodo.25735951">AC-0203</a>. Recurrence,
+review and maintenance costs.</p>
+<h3 id="experimental-evidence">Experimental evidence</h3>
+<p>[R1] Mosaic Research (2026). <em>CCG015: Final Integration
+Handoff</em>. Archival measurements. See the compression attribution
+table in [R3].</p>
+<p>[R2] Mosaic Research (2026). <em>CCG025: Constitutional Memory
+Optimization</em>. Internal research series. Historical measurement
+extracts and source identifiers appear in [R3].</p>
+<p>[R3] Ableman, A. (2026). <em>Computational Economy Evidence</em>.
+CPC001 portfolio records, historical extracts, decoder, candidate
+reconstruction and follow-up controls. Numerical companion to this
+paper.</p>
+<h3 id="external-references">External references</h3>
+<p>[E1] Shannon, C. E. (1948). A Mathematical Theory of Communication.
+<em>Bell System Technical Journal</em>, 27, 379–423, 623–656. <a
+href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">Part I
+DOI:10.1002/j.1538-7305.1948.tb01338.x</a>; <a
+href="https://doi.org/10.1002/j.1538-7305.1948.tb00917.x">Part II
+DOI:10.1002/j.1538-7305.1948.tb00917.x</a>.</p>
+<p>[E2] Rissanen, J. (1978). Modeling by shortest data description.
+<em>Automatica</em>, 14(5), 465–471. <a
+href="https://doi.org/10.1016/0005-1098(78)90005-5">doi:10.1016/0005-1098(78)90005-5</a>.</p>
+<p>[E3] Jacobson, G. (1989). Space-efficient static trees and graphs.
+<em>30th Annual Symposium on Foundations of Computer Science</em>,
+549–554. <a
+href="https://doi.org/10.1109/SFCS.1989.63533">doi:10.1109/SFCS.1989.63533</a>.</p>
+<p>[E4] Futamura, Y. (2004). Partial Evaluation of Computation Process,
+An Approach to a Compiler-Compiler. <em>Computer Software</em>, 21(5),
+343–351. <a
+href="https://doi.org/10.11309/jssst.21.343">doi:10.11309/jssst.21.343</a>.</p>
+<p>[E5] Ragan-Kelley, J., Barnes, C., Adams, A., Paris, S., Durand, F.,
+and Amarasinghe, S. (2013). Halide: a language and compiler for
+optimizing parallelism, locality, and recomputation in image processing
+pipelines. <em>Proceedings of PLDI 2013</em>, 519–530. <a
+href="https://doi.org/10.1145/2499370.2462176">doi:10.1145/2499370.2462176</a>.</p>
+<p>[E6] Necula, G. C. (1997). Proof-carrying code. <em>Proceedings of
+POPL 1997</em>, 106–119. <a
+href="https://doi.org/10.1145/263699.263712">doi:10.1145/263699.263712</a>.</p>
+<p>[E7] Naur, P. (1985). Programming as theory building.
+<em>Microprocessing and Microprogramming</em>, 15(5), 253–261. <a
+href="https://doi.org/10.1016/0165-6074(85)90032-8">doi:10.1016/0165-6074(85)90032-8</a>.</p>
+<p>[E8] Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H.,
+Gonzalez, J. E., Zhang, H., and Stoica, I. (2023). Efficient Memory
+Management for Large Language Model Serving with PagedAttention.
+<em>Proceedings of SOSP 2023</em>, 611–626. <a
+href="https://doi.org/10.1145/3600006.3613165">doi:10.1145/3600006.3613165</a>.</p>
+<p>[E9] Liu, Z., Yuan, J., Jin, H., Zhong, S., Xu, Z., Braverman, V.,
+Chen, B., and Hu, X. (2024). KIVI: A Tuning-Free Asymmetric 2bit
+Quantization for KV Cache. <em>Proceedings of the 41st International
+Conference on Machine Learning</em>, PMLR 235, 32332–32344. <a
+href="https://proceedings.mlr.press/v235/liu24bz.html">PMLR
+record</a>.</p>
+<p>Corpus source and companion formats:<br />
+<a
+href="https://github.com/AblemanMosaic/ableman-corpus">https://github.com/AblemanMosaic/ableman-corpus</a></p>
+<hr />
+<p>DOI: <a
+href="https://doi.org/10.5281/zenodo.25736310">10.5281/zenodo.25736310</a></p>

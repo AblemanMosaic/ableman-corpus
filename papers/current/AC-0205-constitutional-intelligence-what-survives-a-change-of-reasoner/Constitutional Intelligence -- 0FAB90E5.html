@@ -1,0 +1,562 @@
+<h1 id="constitutional-intelligence">Constitutional Intelligence</h1>
+<h2 id="what-survives-a-change-of-reasoner">What Survives a Change of
+Reasoner?</h2>
+<h3
+id="the-next-reader-should-inherit-the-work-including-the-reasons-to-doubt-it."><em>The
+next reader should inherit the work, including the reasons to doubt
+it.</em></h3>
+<hr />
+<p><strong>Author</strong><br />
+Adam Ableman<br />
+Constitutional Computing<br />
+Contact: ableman.research@gmail.com</p>
+<hr />
+<h2 id="abstract">Abstract</h2>
+<p>A research group replaces its AI assistant. The new system can read
+the old transcripts, including a correct answer to yesterday’s question.
+What would it have to inherit to answer that question again after the
+evidence changes? I propose a practical test for constitutional
+intelligence. Transfer an interpretation together with the conditions
+under which a successor may use it. Then change the evidence, withdraw
+it, and deliberately introduce a mistake into the interpretation
+itself.</p>
+<p>Two readers written in Python and JavaScript agreed on all 288
+requests in a local study. They returned 48 answers and withheld 240.
+Both followed a changed measurement and respected its withdrawal. Both
+also reported 13 phases in place of 178 tests when given the same
+mistaken assignment. On 32 unfamiliar ways of asking for known
+measurements, a conservative word matcher recovered just one. Later
+compiler trials found that locating better evidence could leave answer
+accuracy unchanged. These results separate three achievements often
+credited to a single system. It can preserve a decision, recognize when
+that decision applies, and establish whether the decision was right.
+Each requires a different test.</p>
+<h2 id="a-wrong-answer-with-the-right-citation">1. A wrong answer with
+the right citation</h2>
+<p>“How many checks passed across all TypeScript phases combined?”</p>
+<p>The study key reads this as a request for the total across 13
+successful phases containing 178 tests. An early model run selected the
+field for phases. A reader following the citation would find the number
+13 in exactly the right journal. This reading assumes the successful
+phases count passing checks. The catalog has no separate failure count.
+The question counts the things inside the groups. The proposed answer
+counts the groups.</p>
+<p>Suppose a reviewer catches the error. What should the next assistant
+inherit?</p>
+<ul>
+<li>A saved answer of 178 works until the recorded total changes.</li>
+<li>A pointer to the journal gets the assistant back to both
+numbers.</li>
+<li>An instruction to count the tests across the phases identifies a
+measurement. It still needs a way to tell which journal, which revision
+and which tests qualify.</li>
+</ul>
+<p>In the experiment the journal had already been reduced to a catalog
+of measurements. The reader selected an existing total. It never counted
+individual tests in a raw log. That division of labor matters. A person
+or another program had already made the world easier to read.</p>
+<h3 id="the-unit-of-transfer">1.1 The unit of transfer</h3>
+<p>I use <em>constitutional intelligence</em> here for a capacity that a
+successor can exercise under explicit, inspectable conditions. The
+smallest example in this paper is a <em>binding</em>, a recorded
+decision that a particular request asks for a particular measurement.
+The successor can inspect the decision, obtain a value from a supplied
+record and decline to use it outside its stated scope.</p>
+<p>The familiar act of handing a colleague a spreadsheet illustrates the
+distinction. A value pasted into a cell preserves a result. A formula
+preserves a way to get a result. The column headings, definitions and
+judgments about which rows belong in the calculation give the formula
+its meaning. A successor who inherits the formula alone can repeat a
+mistake indefinitely.</p>
+<p>This paper asks how much of that judgment can travel in working form.
+I study the behavior of the receiving application. The language model
+inside it need never learn the procedure.</p>
+<h2 id="what-a-successor-receives">2. What a successor receives</h2>
+<p>Let <span class="math inline"><em>q</em></span> be a request and
+<span class="math inline"><em>B</em>(<em>q</em>)</span> the set of
+recorded interpretations assigned to it. Each binding <span
+class="math inline"><em>b</em></span> identifies a field, its
+definition, unit, source identifiers and scope. Let <span
+class="math inline"><em>D</em><sub><em>t</em></sub></span> be the
+catalog supplied at use time. Define <span
+class="math inline"><em>A</em><sub><em>t</em></sub>(<em>b</em>)</span>
+to require a matching field contract, requested revision and scope,
+available status, a nonempty source list and an integer value. Write
+<span
+class="math inline"><em>V</em><sub><em>t</em></sub>(<em>b</em>)</span>
+for the value and its accompanying field identity, unit, sources,
+revision and scope.</p>
+<p><span class="math display">$$
+R_t(q)=
+\begin{cases}
+V_t(b) &amp; B(q)=\{b\}\ \text{and}\ A_t(b),\\
+\bot &amp; \text{otherwise}.
+\end{cases}
+$$</span></p>
+<p>Here <span class="math inline">⊥</span> means the reader withholds an
+answer. The hold alone cannot distinguish an absent field from an
+expired one. Neither implies a false proposition. A caller that converts
+all three to “no” destroys information the review was meant to
+preserve.</p>
+<p>The implementation rejects duplicate phrases during construction. It
+checks identity before reading a value. If the user asks about the
+earlier suite and its record has expired, a later suite that remains
+available cannot take its place. A changed number under the same
+definition, by contrast, can pass through. The reader relies on the
+supplier to state a change of definition honestly.</p>
+<h3 id="the-work-already-done">2.1 The work already done</h3>
+<p>Sixteen measurements received three registered phrasings apiece. Four
+phrases entered the registry in each of twelve rounds. A simulated
+reviewer with access to the study key corrected six of the initial 48
+proposals. Throughout this paper <em>reviewed</em> means checked against
+that key. No independent panel supplied these judgments.</p>
+<p>The receiving program restored a log of assignments and checked it
+against a recorded digest and the field definitions. An exact match
+bypassed the model. Both the catalog and the digest came from the study.
+Matching them says nothing about who supplied them or whether the
+supplied version is the latest one available.</p>
+<p>This is a small implementation of the separation between a proposed
+interpretation and an accepted operation in <em>Hybrid Semantic Compiler
+Architectures</em> [A1]. A checked table can implement the same lookup
+[A2]. The question here is what a successor can do with the information
+in that table.</p>
+<h2 id="what-crossed-the-boundary">3. What crossed the boundary?</h2>
+<p>The originating Qwen2.5-Coder 3B workflow selected the right field on
+42 of the 48 registered requests. Llama 3.2 3B selected 40. With the
+registry, the receiving application returned 48 correct answers without
+invoking either model on those requests. The comparison gives the
+registry the benefit of prior correction on exactly those phrases.</p>
+<p>For a separate portability check, Python and JavaScript read the same
+package. Each of 96 requests appeared in the study at revision 1, in a
+different scope, and at a different revision. The table partitions the
+cases so that each request appears once.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Request condition</th>
+<th style="text-align: right;">Returned</th>
+<th style="text-align: right;">Held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Registered, matching conditions</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">New phrasing, matching conditions</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td style="text-align: left;">Measurement absent, matching
+conditions</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td style="text-align: left;">Different scope, all phrases</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr>
+<td style="text-align: left;">Different revision, all phrases</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>48</strong></td>
+<td style="text-align: right;"><strong>240</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Agreement includes the full returned record or a common hold. The 32
+unanswered paraphrases are a real loss of coverage. Counting all 288
+agreements as successful answers would conceal it.</p>
+<h3 id="a-test-that-a-saved-answer-fails">3.1 A test that a saved answer
+fails</h3>
+<p>I repeated the comparison with three controlled changes. Each
+affected the three registered questions about the test total. The other
+285 decisions stayed unchanged in each run.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Supplied change</th>
+<th style="text-align: left;">Python</th>
+<th style="text-align: left;">JavaScript</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Test total changes from 178 to 179</td>
+<td style="text-align: left;">179</td>
+<td style="text-align: left;">179</td>
+</tr>
+<tr>
+<td style="text-align: left;">Test record withdrawn</td>
+<td style="text-align: left;">Hold</td>
+<td style="text-align: left;">Hold</td>
+</tr>
+<tr>
+<td style="text-align: left;">Review assigns phases to test
+questions</td>
+<td style="text-align: left;">13</td>
+<td style="text-align: left;">13</td>
+</tr>
+</tbody>
+</table>
+<p>The first change was synthetic. It shows that the operation reads a
+value at use time. An erroneous change to 179 would pass just as easily.
+The second change shows why an application should keep the connection to
+the evidence alive even after someone has reviewed the question. The
+third exposes a more difficult failure.</p>
+<h2 id="agreement-can-preserve-the-wrong-meaning">4. Agreement can
+preserve the wrong meaning</h2>
+<p>For the third experiment I rebuilt the log with the three questions
+about tests assigned to the phases field. I supplied the new log with
+its own matching digest. This models a mistaken decision made
+<em>before</em> the package was sealed. Neither reader encountered
+damaged data. Each returned a record accurately labeled in phases. The
+record itself gives a careful reader a chance to catch the mistake.</p>
+<p>Let <span class="math inline"><em>P</em></span> and <span
+class="math inline"><em>J</em></span> denote the two readers. For a set
+of requests <span class="math inline"><em>Q</em></span>, define
+agreement <span class="math inline"><em>G</em></span> and the rate <span
+class="math inline"><em>W</em></span> of shared wrong answers against an
+reference key <span class="math inline"><em>K</em></span> on the
+answerable subset <span
+class="math inline"><em>Q</em><sub><em>a</em></sub></span>.</p>
+<p><span class="math display">$$
+G=\frac{\sum_{q\in Q} [P(q)=J(q)]}{|Q|},
+\qquad
+W=\frac{\sum_{q\in Q_a}[P(q)=J(q)\ne\bot]\,[P(q)\ne K(q)]}{|Q_a|}.
+$$</span></p>
+<p>Brackets denote indicators. Here <span
+class="math inline"><em>Q</em><sub><em>a</em></sub></span> contains the
+48 registered, in-scope requests at the matching revision. The reference
+is external to the two readers but comes from the same study. With the
+original log, <span class="math inline"><em>G</em> = 1</span> and <span
+class="math inline"><em>W</em> = 0</span>. With the mistaken log, <span
+class="math inline"><em>G</em> = 1</span> and <span
+class="math inline"><em>W</em> = 3/48</span>. Here the three errors
+express one repeated misconception. They offer no estimate of its
+prevalence in ordinary work.</p>
+<h3 id="where-a-second-opinion-belongs">4.1 Where a second opinion
+belongs</h3>
+<p>Ask a second reviewer, before showing the proposed field, to say what
+one unit of the answer would count. “One test” excludes a count of
+phases. Asking the same reviewer to check whether the field labeled
+phases really contains 13 checks the wrong link in the chain.</p>
+<p>The placement of the independent observation matters. I tested two
+substitutions. Copying the expected unit from the selected field caught
+neither. Taking it from the original key caught all three substitutions
+of phases for tests. But when I substituted the earlier suite of 407
+checks for the later suite of 420, all three mistakes passed even the
+keyed unit check. Both suites count checks. The reviewer must also
+identify the intended occasion. This is a test of what the key can
+detect, not a trial of independent reviewers.</p>
+<p><em>Epistemic Authority Governance</em> [A3] asks what a source is
+competent to establish. Here the journal can establish both counts. The
+reader needs a separate reason to prefer one. That reason is the
+vulnerable part of the transfer.</p>
+<h2 id="two-ways-to-encounter-something-new">5. Two ways to encounter
+something new</h2>
+<h3 id="familiar-measurement-unfamiliar-words">5.1 Familiar measurement,
+unfamiliar words</h3>
+<p>The study kept two additional phrasings per field out of the registry
+and added one request per field for information absent from the catalog.
+The models saw the same 32 answerable and 16 unsupported requests. A
+wrong field answers an answerable question incorrectly. An unsupported
+assignment gives a field to a question for which none qualifies.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Reader</th>
+<th style="text-align: right;">Right</th>
+<th style="text-align: right;">Wrong field</th>
+<th style="text-align: right;">Missed</th>
+<th style="text-align: right;">Unsupported</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Exact match</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Word matcher</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Qwen Coder 3B</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td style="text-align: left;">Llama 3.2 3B</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td style="text-align: left;">Qwen Coder 7B</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+</tr>
+</tbody>
+</table>
+<p>The first three score columns sum to 32. The last counts errors out
+of 16. The word matcher compared sets of lowercase alphanumeric tokens
+by cosine similarity. It required a best field score of at least 0.50
+and a lead of at least 0.15 over the runner-up. Only a request to count
+successful stages cleared both thresholds. The study required 29 correct
+and zero unsupported assignments. No reader qualified.</p>
+<p>The distinction becomes concrete when a user asks for the median time
+per TypeScript test. The smaller Qwen model supplied the test count. The
+larger one withheld. Even perfect knowledge of how many tests ran cannot
+supply their median duration.</p>
+<h3 id="familiar-operands-unfamiliar-expression">5.2 Familiar operands,
+unfamiliar expression</h3>
+<p>A different task gave the reader three pairs of compatible fields,
+with three phrasings on each side. The resulting <span
+class="math inline">3 × 3 × 3 = 27</span> pairs each supported
+subtraction in both directions and a greater-than comparison. All 81
+results matched the key. A missing phrase, mismatched unit or
+unavailable revision produced another 81 cases, all held.</p>
+<p>The caller specified the operation and separated the operands. The
+two suite counts were 407 and 420. Subtraction yields 13 additional
+checks. How many defects were fixed? Neither the subtraction nor the
+suite counts answer that question. A program can combine familiar
+measurements correctly while lacking a way to decide what a new sentence
+asks it to combine.</p>
+<h2 id="did-the-later-compiler-close-the-gap">6. Did the later compiler
+close the gap?</h2>
+<p>The Ableman Corpus Compiler subsequently addressed a different part
+of the problem. Given a candidate interpretation, can a reader recover
+the relevant evidence from surrounding text? Three later checks help
+locate where the difficulty moved. They use different tasks and cannot
+be pooled into a learning curve.</p>
+<h3 id="reconstructing-context">6.1 Reconstructing context</h3>
+<p>Version 28 recovered subject, revision, time and scope from
+explicitly attributed reports. It preserved 58 earlier decisions,
+including four unresolved cases, after a mechanical change of input
+format. The recorded audit matched 1,105 quoted spans to their text.
+Eight ambiguous cases held. This tests survival of a known decision
+through a change of representation. The experiment supplied explicit
+identifiers. It leaves open how the reader should resolve a renamed
+subject or an implicit date.</p>
+<h3 id="finding-the-line-and-using-it">6.2 Finding the line and using
+it</h3>
+<p>Version 29 tested ten manuscript questions and ten software questions
+against eight draft files and four workbench modules. A local Qwen3 4B
+model received one trial per condition per question, with thinking
+disabled and a 100-token output limit. The designated line had been
+selected in advance. A hit means it appeared in the supplied
+evidence.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Evidence supplied</th>
+<th style="text-align: right;">Hits / 20</th>
+<th style="text-align: right;">Correct / 20</th>
+<th style="text-align: right;">Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Ordinary full-text search</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5,418</td>
+</tr>
+<tr>
+<td style="text-align: left;">Contextual index</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">6,527</td>
+</tr>
+<tr>
+<td style="text-align: left;">Designated source</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">4,351</td>
+</tr>
+</tbody>
+</table>
+<p>The unchanged total hides two reversals. With contextual search the
+model gained one correct answer and lost another. The gain in source
+coverage cost 1,109 additional tokens across the twenty questions. Even
+supplying every intended line left seven answers wrong.</p>
+<p>Retrieval-augmented generation brings relevant documents into the
+answering process [E1]. The additional question for a receiving agent is
+whether a retrieved statement applies to <em>this</em> object. In both
+search conditions a keyword in the third draft was attributed to the
+second. The document family was right. The revision was wrong.</p>
+<h2 id="a-more-favorable-result-with-a-narrower-task">7. A more
+favorable result, with a narrower task</h2>
+<p>A subsequent research desk pilot supplied the correct manuscript in
+advance. The task was to locate and cite a line within it. The
+comparison used two binary questions on each of ten manuscripts, one
+local Qwen3 4B response per condition and question, with condition order
+randomized within each item. The compiler used the version 30 research
+package.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Evidence supplied</th>
+<th style="text-align: right;">Hits</th>
+<th style="text-align: right;">Right</th>
+<th style="text-align: right;">Strict</th>
+<th style="text-align: right;">Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Desk, top three</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5,923</td>
+</tr>
+<tr>
+<td style="text-align: left;">Compiler, top three</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">6,196</td>
+</tr>
+<tr>
+<td style="text-align: left;">Selected line</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">3,094</td>
+</tr>
+</tbody>
+</table>
+<p>Each score is out of 20. Strict credit requires a correct answer with
+the designated line both present and cited. This can penalize another
+defensible citation. The compiler gained two correct answers and four
+strict successes for 273 additional tokens. A reviewer still had to
+decide whether the designated evidence justified the conclusion. Even
+with the selected line, the model mistook agreement for change in one
+case and missed different denominators in another.</p>
+<h3 id="what-these-comparisons-can-support">7.1 What these comparisons
+can support</h3>
+<p>The first trial searched across files. The second already knew which
+manuscript to open. The questions, excerpts and scoring rules differed.
+These small, internally keyed trials cannot tell us how often the
+compiler will help an unfamiliar reader. The analyst who chose the
+material also supplied the keys. The selected-line condition omits the
+labor of selecting that line. Tokens measure neither time saved by a
+reviewer nor total cost.</p>
+<p>The companion economics paper [A2] reports these trials in a wider
+cost analysis. Here their value is diagnostic. A system can lose the
+right question before searching, lose the right revision while
+searching, or lose the inference after finding the right line. A better
+index can directly repair only some of those losses.</p>
+<p>Provenance can expose which records an activity used [E2]. A receipt
+can help reconstruct what operation took place [A4]. To challenge the
+interpretation, a successor also needs to see <em>why those records were
+taken to answer that question</em>. In the opening example the decisive
+information fits in two words, “count tests.”</p>
+<h2 id="what-should-travel-with-the-work">8. What should travel with the
+work?</h2>
+<p>A useful handoff gives the next investigator a way to change the
+answer and a way to challenge the question. For the journal example I
+would send the following short record alongside the executable
+binding.</p>
+<ul>
+<li><strong>Question.</strong> How many individual tests passed across
+the recorded phases?</li>
+<li><strong>Contrast.</strong> Counting successful phases answers a
+neighboring question. The two counts share a source.</li>
+<li><strong>Evidence.</strong> Read the aggregate test field for the
+specified journal revision. Show the field, unit and source with the
+value.</li>
+<li><strong>Reopen when</strong> the journal changes its counting
+convention, such as counting a retry as a separate test. Withhold the
+old interpretation until the convention is resolved.</li>
+</ul>
+<p>The contrast and the retry condition are proposed additions. The
+tested readers do not discover them. A changed number can be cheap to
+incorporate. A changed rule for counting can invalidate the work that
+made the number useful.</p>
+<h3 id="a-test-that-could-change-the-recommendation">8.1 A test that
+could change the recommendation</h3>
+<p>Give a second team the catalog and fresh questions before revealing
+the bindings. Have them independently record the intended unit,
+population, revision and cases in which no field applies. Compare a
+checked table with and without the contrast notes. Include same-unit
+substitutions, genuine withdrawals and harmless changes of value. Score
+shared errors, useful answers lost to holds and the time spent creating
+and reviewing the notes. If the notes merely repeat the original error
+or cost more to maintain than the corrections they prevent, omit
+them.</p>
+<p>The distinction between what can be omitted and what a receiver needs
+to reconstruct the result also motivates <em>The Constitution of
+Computational Economy</em> [A5]. Here the receiver can reproduce every
+stored decision while losing the reason to dispute one. That makes a
+counterexample a particularly valuable part of the handoff.</p>
+<h3 id="conclusion">8.2 Conclusion</h3>
+<p>The transferable achievement in these experiments was modest and
+useful. A successor could obtain a fresh answer to a reviewed question
+without asking a model to interpret it again. It could stop when the
+record was withdrawn. It could also carry a mistaken interpretation
+through every check intact. The strongest test of a successor is what it
+does when the people who prepared its inheritance were wrong.</p>
+<h2 id="evidence-and-reproducibility">Evidence and reproducibility</h2>
+<p>The <em>Constitutional Intelligence Evidence</em> supplement contains
+the two readers, the study catalog, the 48 assignments, the 288
+requests, the historical JavaScript output, the model decision ledger
+and the composition cases. The replay reconstructs the original
+comparison and the controlled changes in Sections 3 and 4. It also
+scores the recorded field selections and reruns the explicit operations
+in Section 5.</p>
+<p>The context audit in Section 6.1 is an aggregate record. For Sections
+6.2 and 7 the supplement provides item-level outcomes for recounting. It
+does not regenerate model responses, establish the truth of the original
+measurements or reproduce the document collection. Both implementations
+came from one research program. Independent replication remains
+open.</p>
+<p>AI assistance was used in drafting, programming and analysis. The
+numerical comparisons use study keys. The proposed handoff in Section 8
+is a design recommendation.</p>
+<h2 id="references">References</h2>
+<h3 id="ableman-corpus">Ableman corpus</h3>
+<p>[A1] Adam Ableman. <em>Hybrid Semantic Compiler Architectures</em>.
+<a href="https://doi.org/10.5281/zenodo.21228038">AC-0173</a>.</p>
+<p>[A2] Adam Ableman. <em>The Computational Economics of Constitutional
+Intelligence</em>. <a
+href="https://doi.org/10.5281/zenodo.25735951">AC-0203</a>.</p>
+<p>[A3] Adam Ableman. <em>Epistemic Authority Governance</em>. <a
+href="https://doi.org/10.5281/zenodo.18127285">AC-0006</a>.</p>
+<p>[A4] Adam Ableman. <em>Reasoning by Way of Receipts</em>. <a
+href="https://doi.org/10.5281/zenodo.23845806">AC-0081</a>.</p>
+<p>[A5] Adam Ableman. <em>The Constitution of Computational
+Economy</em>. <a
+href="https://doi.org/10.5281/zenodo.25736310">AC-0204</a>.</p>
+<h3 id="related-work">Related work</h3>
+<p>[E1] Patrick Lewis et al. <em>Retrieval-Augmented Generation for
+Knowledge-Intensive NLP Tasks</em>. NeurIPS, 2020.</p>
+<p>[E2] W3C. <em>PROV-DM: The PROV Data Model</em>. W3C Recommendation,
+2013.</p>
+<p>Corpus source and companion formats:<br />
+<a
+href="https://github.com/AblemanMosaic/ableman-corpus">https://github.com/AblemanMosaic/ableman-corpus</a></p>
+<hr />
+<p>DOI: <a
+href="https://doi.org/10.5281/zenodo.25737568">10.5281/zenodo.25737568</a></p>
